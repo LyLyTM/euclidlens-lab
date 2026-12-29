@@ -13,6 +13,11 @@ from euclidlens_lab.core import (
     completeness_corrected, wilson, perfect_score_lower_bound,
     rule_of_three_upper_miss, expected_true_q1_toy, total_expert_grades,
     poisson_yield_sd_per_1000, sample_size_two_proportions, rounding_check,
+    fisher_secure_vs_band, clopper_pearson, posterior_recovery,
+    posterior_prob_above, perfect_n_for_lower_bound,
+    majority_a_probability, calibrated_expert_q,
+    pairwise_agreement_independent, purity_scenario,
+    poisson_occupied_fields, expert_hours,
 )
 
 
@@ -111,6 +116,67 @@ class TestToyModels(unittest.TestCase):
 
     def test_fields_constant(self):
         self.assertEqual(N_FIELDS, 33101)
+
+
+
+class TestV02(unittest.TestCase):
+    def test_fisher_exact(self):
+        one, two = fisher_secure_vs_band()
+        self.assertEqual(one, F(884, 24273))
+        self.assertEqual(two, F(130, 2697))
+        self.assertAlmostEqual(float(two), 0.0482, places=4)
+
+    def test_clopper_pearson_wider_than_wilson(self):
+        lo, hi = clopper_pearson(26, 31)
+        wlo, whi = wilson(recovery(), 31)
+        self.assertLess(lo, wlo)
+        self.assertGreater(hi, whi)
+        self.assertAlmostEqual(lo, 0.6627, places=4)
+        self.assertAlmostEqual(hi, 0.9455, places=4)
+
+    def test_clopper_pearson_perfect(self):
+        lo, hi = clopper_pearson(14, 14)
+        self.assertAlmostEqual(lo, 0.7684, places=4)
+        self.assertEqual(hi, 1.0)
+
+    def test_posterior_means_exact(self):
+        self.assertEqual(posterior_recovery(26, 31)[0], F(9, 11))
+        self.assertEqual(posterior_recovery(12, 17)[0], F(13, 19))
+        self.assertEqual(posterior_recovery(14, 14)[0], F(15, 16))
+
+    def test_posterior_prob_above(self):
+        self.assertAlmostEqual(posterior_prob_above(14, 14, 0.9),
+                               1 - 0.9 ** 15, places=9)
+        self.assertAlmostEqual(posterior_prob_above(12, 17, 0.9),
+                               0.0064, places=4)
+
+    def test_perfect_n_for_lower_bound(self):
+        self.assertEqual(perfect_n_for_lower_bound(0.9), 29)
+        self.assertEqual(perfect_n_for_lower_bound(0.95), 59)
+
+    def test_expert_agreement_toy(self):
+        q = calibrated_expert_q()
+        self.assertAlmostEqual(majority_a_probability(q),
+                               float(share(N_GRADE_A)), places=9)
+        self.assertAlmostEqual(q, 0.6686, places=4)
+        self.assertAlmostEqual(pairwise_agreement_independent(q),
+                               0.5568, places=4)
+
+    def test_purity_scenario(self):
+        true_a, true_b, share_b, per_extra = purity_scenario(F(19, 20), F(1, 2))
+        self.assertEqual(true_b, 166)
+        self.assertEqual(per_extra, 2)
+        self.assertAlmostEqual(float(share_b), 0.1955, places=4)
+
+    def test_poisson_occupied(self):
+        occupied, multi = poisson_occupied_fields()
+        self.assertAlmostEqual(occupied, 1034.49, places=2)
+        self.assertAlmostEqual(multi, 16.34, places=2)
+
+    def test_expert_hours(self):
+        total, each = expert_hours(2)
+        self.assertAlmostEqual(total, 210.2, places=6)
+        self.assertAlmostEqual(each, 35.03, places=2)
 
 
 if __name__ == "__main__":

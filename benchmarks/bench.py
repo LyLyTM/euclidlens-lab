@@ -13,6 +13,10 @@ from euclidlens_lab.core import (
     completeness_corrected, wilson, perfect_score_lower_bound,
     rule_of_three_upper_miss, expected_true_q1_toy, total_expert_grades,
     poisson_yield_sd_per_1000, sample_size_two_proportions,
+    fisher_secure_vs_band, clopper_pearson, posterior_recovery,
+    posterior_prob_above, perfect_n_for_lower_bound,
+    calibrated_expert_q, pairwise_agreement_independent,
+    purity_scenario, poisson_occupied_fields, expert_hours,
 )
 
 
@@ -65,3 +69,47 @@ for r in (F(7, 10), F(3, 4), F(4, 5), recovery(), F(9, 10), F(19, 20), F(1)):
     c = completeness_corrected(r)
     print(f"recovery {pct(r)}: true ~{float(c):.0f} "
           f"(missed ~{float(c) - N_CANDIDATES:.0f})")
+
+
+print("\n== 6. Exact inference on recovery (v0.2) ==")
+one, two = fisher_secure_vs_band()
+print(f"Fisher secure 14/14 vs band 12/17: one-sided {float(one):.4f}, "
+      f"two-sided {float(two):.4f}")
+for name, k, n in [("overall", 26, 31), ("band", 12, 17), ("secure", 14, 14)]:
+    lo, hi = clopper_pearson(k, n)
+    mean, (clo, chi) = posterior_recovery(k, n)
+    print(f"{name}: Clopper-Pearson [{lo * 100:.2f}%, {hi * 100:.2f}%]; "
+          f"posterior mean {pct(mean)} CrI [{clo * 100:.2f}%, {chi * 100:.2f}%]; "
+          f"P(rate>90%) {posterior_prob_above(k, n, 0.9) * 100:.2f}%")
+print(f"perfect score needed for 95% lower bound >90%: "
+      f"{perfect_n_for_lower_bound(0.9)} systems; >95%: "
+      f"{perfect_n_for_lower_bound(0.95)}")
+print(f"completeness toy at posterior mean 9/11: "
+      f"~{float(completeness_corrected(F(9, 11))):.0f} true")
+
+print("\n== 7. Expert agreement is not identified (toy, v0.2) ==")
+q = calibrated_expert_q()
+print(f"independent-vote strict-majority calibration: q={q:.4f}, "
+      f"pairwise agreement {pairwise_agreement_independent(q) * 100:.2f}%, "
+      f"unanimous either way {(q ** 6 + (1 - q) ** 6) * 100:.2f}%")
+print("perfect-agreement end: pairwise agreement 100%, unanimous 100%; "
+      "the 719/332 split alone cannot tell where between these the "
+      "six experts sit")
+for minutes in (1, 2, 5):
+    total, each = expert_hours(minutes)
+    print(f"grading workload at {minutes} min/grade: {total:.1f} h total, "
+          f"{each:.1f} h per expert")
+
+print("\n== 8. Purity scenarios for follow-up (toy, v0.2) ==")
+for pa, pb in [(F(19, 20), F(1, 2)), (F(19, 20), F(7, 10)),
+               (F(9, 10), F(9, 10)), (F(1), F(1, 2))]:
+    true_a, true_b, share_b, per_extra = purity_scenario(pa, pb)
+    print(f"purity A {pct(pa)} B {pct(pb)}: true A ~{float(true_a):.0f}, "
+          f"true B ~{float(true_b):.0f} ({pct(share_b)} of all true), "
+          f"{float(per_extra):.2f} B candidates examined per extra true lens")
+
+print("\n== 9. Candidate multiplicity per field (Poisson toy, v0.2) ==")
+occupied, multi = poisson_occupied_fields()
+print(f"expected occupied fields {occupied:.1f} of {N_FIELDS}, "
+      f"fields with >=2 candidates {multi:.1f}; headline counts alone "
+      f"cannot show whether any field hosts two candidates")

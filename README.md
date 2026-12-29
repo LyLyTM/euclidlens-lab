@@ -65,6 +65,38 @@ lớp × grade × mới/cũ, mức đồng thuận giữa 6 chuyên gia, hay đ�
   trong mẫu chuẩn có thể không phải thấu kính thật, và "sót 5" so với
   mẫu chuẩn không đồng nghĩa sót 5 hệ thật.
 
+## v0.2 — suy luận chính xác, đồng thuận và độ thuần (đồ chơi ghi rõ)
+
+- **Fisher chính xác** hệ chắc chắn 14/14 vs dải 12/17: một phía
+  p = 884/24.273 ≈ 3,64%, hai phía p = 130/2.697 ≈ 4,82% — chênh lệch
+  thu hồi theo dải P_lens vừa đủ qua ngưỡng 5% hai phía, không dư dả.
+- **Clopper–Pearson** rộng hơn Wilson ở mọi dải: tổng [66,27; 94,55]%,
+  dải [44,04; 89,69]%, hệ chắc chắn [76,84; 100]% (cận hai phía thấp
+  hơn cận một phía 80,74% của v0.1). Hậu nghiệm tiên nghiệm đều: trung
+  bình 9/11 ≈ 81,82% (tổng), 13/19 ≈ 68,42% (dải), 15/16 = 93,75%
+  (chắc chắn); P(thu hồi > 90%) lần lượt 9,44% / 0,64% / 79,41% —
+  ngay cả 14/14 cũng chỉ cho ~4/5 xác suất vượt 90%. Muốn cận dưới
+  95% của điểm tuyệt đối vượt 90% cần 29 hệ liên tiếp thu hồi đủ,
+  vượt 95% cần 59. Hiệu chỉnh độ hoàn thiện tại trung bình hậu nghiệm
+  cho ~1.285 ứng viên thật thay vì ~1.253 tại ước lượng điểm.
+- **Đồng thuận chuyên gia không nhận diện được**: tỉ lệ Grade A
+  68,41% tương thích cả hai cực — đồng thuận tuyệt đối (mọi lượt chấm
+  nhất trí, đồng thuận cặp 100%) và bỏ phiếu độc lập đa số nghiêm ngặt
+  với q ≈ 0,6686 (đồng thuận cặp chỉ 55,68%, nhất trí 9,06%). Abstract
+  không nêu đồng thuận nên không biết 6 chuyên gia nằm đâu giữa hai
+  cực. Khối lượng chấm đồ chơi: 6.306 lượt ở 1/2/5 phút mỗi lượt là
+  105,1/210,2/525,5 giờ tổng, 17,5/35,0/87,6 giờ mỗi chuyên gia.
+- **Độ thuần và theo dõi tiếp (đồ chơi)**: nếu độ thuần A = 95%,
+  B = 50% thì ~166 thấu kính thật nằm ở Grade B — 19,55% tổng số thật
+  — và mở rộng theo dõi từ A sang A+B tốn đúng 2 ứng viên B xét mỗi
+  thấu kính thật thêm; B = 70% thì phần thật ở B là 25,39% với 1,43
+  ứng viên/thấu kính thêm. Bỏ qua Grade B là bỏ qua khoảng một phần
+  năm tới một phần tư mẫu thật trong các kịch bản này.
+- **Bội số ứng viên mỗi trường (đồ chơi Poisson)**: với mật độ quan
+  sát, kỳ vọng ~1.034,5 trường có ứng viên và ~16,3 trường có ≥2 ứng
+  viên — số headline không cho biết có trường nào chứa hai ứng viên
+  hay không, chênh lệch ứng viên/trường ở mức ~1,6%.
+
 ## Chạy
 
 ```bash
